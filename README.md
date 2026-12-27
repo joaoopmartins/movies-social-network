@@ -180,7 +180,7 @@ movies-social-network/
 ├── tests/
 │   └── MoviesSocialNetwork.Tests/
 ├── docs/
-│   └── screenshots/
+│   └── images/
 ├── .dockerignore
 ├── .env.example
 ├── .gitignore
@@ -209,7 +209,7 @@ movies-social-network/
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/joaoopmartins/movies-social-network.git
 cd movies-social-network
 ```
 
