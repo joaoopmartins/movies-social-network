@@ -1,0 +1,53 @@
+@{
+    ViewData["Title"] = "IndexDiscussion";
+    var searchMovies = ViewData["SearchMovies"] as List<Class_Movie>;
+}
+
+<h2>Search Results</h2>
+
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-6">
+            <form class="input-group" method="get" action="@Url.Action("SearchMovies", "Discussion", new { area = "" })">
+                <input class="form-control" type="text" name="query" required placeholder="Search here for movies!" />
+                <div class="input-group-append">
+                    <button class="btn btn-primary" type="submit">Pesquisar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<br>
+<br>
+
+
+@if (searchMovies != null && !searchMovies.Any())
+{
+    <p>No movies found or the movie service is unavailable.</p>
+}
+
+<div class="row">
+    @if (searchMovies != null)
+    {
+        foreach (var movie in searchMovies)
+        {
+            <div class="col-md-2">
+                @if (movie.poster_path != null)
+                {
+                    <img id="poster" src="https://image.tmdb.org/t/p/w500/@movie.poster_path" class="d-block w-100" alt="@movie.title">
+                }
+                else
+                {
+                    <img id="poster" src="~/Images/Image-not-found.jpg" class="d-block w-100" alt="Image-Not-Found" />
+                }
+                <div class="d-flex flex-column align-movies-center">
+                    <h5 class="mt-2 mb-1">@movie.title</h5>
+                    @Html.ActionLink("Discussion", "IndexDiscussion", "MovieDetails", new { id = movie.id }, null)
+
+                </div>
+                <br>
+            </div>
+        }
+    }
+</div>

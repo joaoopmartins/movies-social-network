@@ -1,0 +1,105 @@
+@{
+    ViewData["Title"] = "IndexFeed";
+    var reviews = ViewData["AllReviews"] as List<Comment> ?? new List<Comment>();
+    var discussions = ViewData["AllDiscusion"] as List<Discussion> ?? new List<Discussion>();
+    var reviewPage = (int)ViewData["ReviewPage"];
+    var discussionPage = (int)ViewData["DiscussionPage"];
+    var reviewPages = (int)ViewData["ReviewPages"];
+    var discussionPages = (int)ViewData["DiscussionPages"];
+}
+
+<div class="container mt-4">
+    <h2>Movie Reviews</h2>
+
+    @if (!reviews.Any())
+    {
+        <p>No reviews available.</p>
+    }
+
+    @foreach (var review in reviews)
+    {
+        <div class="card mb-3 feed-card">
+            <div class="card-body" style="color: #212529 !important;">
+                <h5 class="card-title text-dark">User: @review.UserName</h5>
+                <p class="card-text text-dark">Text: @review.CommentText</p>
+                <p class="card-text text-dark">Rating: @review.Rating</p>
+                <p class="card-text text-dark">Created at: @review.CreatedDate</p>
+
+                @if (review.TmdbMovieId.HasValue)
+                {
+                    @Html.ActionLink(
+                        "Movie",
+                        "IndexMoviesDetails",
+                        "MovieDetails",
+                        new { id = review.TmdbMovieId.Value },
+                        null)
+                }
+            </div>
+        </div>
+    }
+
+    @if (reviewPage > 1)
+    {
+        @Html.ActionLink("Previous", "IndexFeed", new
+        {
+            reviewPage = reviewPage - 1,
+            discussionPage
+        })
+    }
+
+    <span>Page @reviewPage of @reviewPages</span>
+
+    @if (reviewPage < reviewPages)
+    {
+        @Html.ActionLink("Next", "IndexFeed", new
+        {
+            reviewPage = reviewPage + 1,
+            discussionPage
+        })
+    }
+
+    <h2 class="mt-4">Movie Discussions</h2>
+
+    @if (!discussions.Any())
+    {
+        <p>No discussions available.</p>
+    }
+
+    @foreach (var discussion in discussions)
+    {
+        <div class="card mb-3 feed-card">
+            <div class="card-body" style="color: #212529 !important;">
+                <h5 class="card-title text-dark">User: @discussion.UserName</h5>
+                <p class="card-text text-dark">Text: @discussion.DiscussionText</p>
+                <p class="card-text text-dark">Created at: @discussion.CreatedDate</p>
+
+                @Html.ActionLink(
+                    "Discussion",
+                    "IndexDiscussion",
+                    "MovieDetails",
+                    new { id = discussion.TmdbMovieId },
+                    null)
+            </div>
+        </div>
+    }
+
+    @if (discussionPage > 1)
+    {
+        @Html.ActionLink("Previous", "IndexFeed", new
+        {
+            reviewPage,
+            discussionPage = discussionPage - 1
+        })
+    }
+
+    <span>Page @discussionPage of @discussionPages</span>
+
+    @if (discussionPage < discussionPages)
+    {
+        @Html.ActionLink("Next", "IndexFeed", new
+        {
+            reviewPage,
+            discussionPage = discussionPage + 1
+        })
+    }
+</div>

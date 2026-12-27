@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ESTG_Movies_Social_Network</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ESTG_Movies_Social_Network.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/rateYo/2.3.2/jquery.rateyo.min.css">
+</head>
+
+<body>
+    <header>
+        <nav class="navbar navbar-expand-xl navbar-dark bg-dark border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+
+                <a class="navbar-brand text-light"
+                   style="white-space: normal; overflow-wrap: anywhere; max-width: calc(100% - 65px);"
+                   asp-area=""
+                   asp-controller="Movie"
+                   asp-action="IndexMovies">
+                    ESTG_Movies_Social_Network
+                </a>
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavigation"
+                        aria-controls="mainNavigation"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavigation">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link text-light"
+                               asp-area=""
+                               asp-controller="Discussion"
+                               asp-action="Index">Discussion</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link text-light"
+                               asp-area=""
+                               asp-controller="Feed"
+                               asp-action="IndexFeed">Feed</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link text-light"
+                               asp-area=""
+                               asp-controller="Lists"
+                               asp-action="Public">Public Lists</a>
+                        </li>
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-light"
+                                   asp-area=""
+                                   asp-controller="Lists"
+                                   asp-action="Index">Movies Lists</a>
+                            </li>
+                        }
+                    </ul>
+
+                    <form class="d-flex flex-grow-1 my-2 my-xl-0 mx-xl-3"
+                          role="search"
+                          method="get"
+                          action="@Url.Action("SearchMovies", "Movie", new { area = "" })">
+
+                        <input class="form-control me-2"
+                               style="min-width: 0;"
+                               type="text"
+                               name="query"
+                               placeholder="Search here for movies!"
+                               aria-label="Search movies"
+                               required />
+
+                        <button class="btn btn-primary text-nowrap" type="submit">
+                            Pesquisar
+                        </button>
+                    </form>
+
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2023 - ESTG_Movies_Social_Network
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/rateYo/2.3.2/jquery.rateyo.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

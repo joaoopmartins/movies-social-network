@@ -1,0 +1,287 @@
+@{
+    ViewData["Title"] = "IndexMovies";
+    var nowPlaying = ViewData["NowPlayingMovies"] as List<Class_Movie>;
+    var popular = ViewData["PopularMovies"] as List<Class_Movie>;
+    var topRated = ViewData["TopRatedMovies"] as List<Class_Movie>;
+    var upcoming = ViewData["UpcomingMovies"] as List<Class_Movie>;
+    var searchMovies = ViewData["SearchMovies"] as List<Class_Movie>;
+}
+
+@functions {
+    decimal ConvertToStars(decimal rating)
+    {
+        return Math.Clamp(Math.Round(rating * 2, MidpointRounding.AwayFromZero) / 2, 0m, 5m);
+    }
+}
+
+@if (ViewData["MovieMessage"] is string message)
+{
+    <p class="text-warning">@message</p>
+}
+
+<h3>Now Playing</h3>
+
+
+<div id="filmCarouselNowPlaying" class="carousel slide">
+    <div class="carousel-inner">
+        @{
+            int NowPlayingMoviesPerSlide = 5;
+            for (int i = 0; i < nowPlaying.Count(); i += NowPlayingMoviesPerSlide)
+            {
+                var NowPlayingMoviesInCurrentSlide = nowPlaying.Skip(i).Take(NowPlayingMoviesPerSlide);
+                <div class="carousel-item @(i == 0 ? "active" : "")">
+                    <div class="row justify-content-center">
+                        @foreach (var item in NowPlayingMoviesInCurrentSlide)
+                        {
+                            <div class="col-md-2">
+                                Id: @item.id
+                                @if (!string.IsNullOrWhiteSpace(item.poster_path))
+                                {
+                                    <img src="@("https://image.tmdb.org/t/p/w500" + item.poster_path)" class="d-block w-100" alt="@item.title">
+                                }
+                                else
+                                {
+                                    <img src="~/Images/Image-not-found.jpg" class="d-block w-100" alt="Image not found">
+                                }
+                                <div class="d-flex flex-column align-items-center">
+                                    <h5 class="mt-2 mb-1">@item.title</h5>
+                                    @item.release_date
+
+                                    @if (ViewData["AvgRatings"] is Dictionary<int, double?> avgRatings && avgRatings.ContainsKey(item.id))
+                                    {
+                                        var avgRating = avgRatings[item.id];
+
+                                        if (avgRating.HasValue)
+                                        {
+                                            
+                                            <div class="rating" data-rateyo-rating="@avgRating.Value"></div>
+
+                                            var convertedRating = ConvertToStars((decimal)avgRating.Value);
+
+                                            <div class="converted-rating" data-converted-rating="@convertedRating"></div>
+                                        }
+                                        else
+                                        {
+                                            <p>Average Rating: Not available</p>
+                                        }
+                                    }
+                                    @Html.ActionLink("Details", "IndexMoviesDetails", "MovieDetails", new { id = item.id })
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+    
+    <a class="carousel-control-prev carousel-control-prev-now-playing" href="#filmCarouselNowPlaying" role="button" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    </a>
+    <a class="carousel-control-next carousel-control-next-now-playing" href="#filmCarouselNowPlaying" role="button" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    </a>
+</div>
+
+<br />
+<br />
+
+<h3>Popular Movies</h3>
+<div id="filmCarouselPopular" class="carousel slide">
+    <div class="carousel-inner">
+        @{
+            int popularMoviesPerSlide = 5;
+            for (int i = 0; i < popular.Count(); i += popularMoviesPerSlide)
+            {
+                var popularMoviesInCurrentSlide = popular.Skip(i).Take(popularMoviesPerSlide);
+                <div class="carousel-item @(i == 0 ? "active" : "")">
+                    <div class="row justify-content-center">
+                        @foreach (var item in popularMoviesInCurrentSlide)
+                        {
+                            <div class="col-md-2">
+                                @if (!string.IsNullOrWhiteSpace(item.poster_path))
+                                {
+                                    <img src="@("https://image.tmdb.org/t/p/w500" + item.poster_path)" class="d-block w-100" alt="@item.title">
+                                }
+                                else
+                                {
+                                    <img src="~/Images/Image-not-found.jpg" class="d-block w-100" alt="Image not found">
+                                }
+                                <div class="d-flex flex-column align-items-center">
+                                    <h5 class="mt-2 mb-1">@item.title</h5>
+                                    @item.release_date
+                                    @if (ViewData["AvgRatings"] is Dictionary<int, double?> avgRatings && avgRatings.ContainsKey(item.id))
+                                    {
+                                        var avgRating = avgRatings[item.id];
+
+                                        if (avgRating.HasValue)
+                                        {
+                                                                
+                                                                <div class="rating" data-rateyo-rating="@avgRating.Value"></div>
+
+                                            var convertedRating = ConvertToStars((decimal)avgRating.Value);
+
+                                                                <div class="converted-rating" data-converted-rating="@convertedRating"></div>
+                                        }
+                                        else
+                                        {
+                                                                <p>Average Rating: Not available</p>
+                                        }
+                                    }
+                                    @Html.ActionLink("Details", "IndexMoviesDetails", "MovieDetails", new { id = item.id })
+                                </div>
+                            </div>
+
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+    
+    <a class="carousel-control-prev carousel-control-prev-popular" href="#filmCarouselPopular" role="button" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    </a>
+    <a class="carousel-control-next carousel-control-next-popular" href="#filmCarouselPopular" role="button" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    </a>
+</div>
+<br />
+<br />
+
+<h3>Top Rated Movies</h3>
+<div id="filmCarouselTopRated" class="carousel slide">
+    <div class="carousel-inner">
+        @{
+            int topRatedMoviesPerSlide = 5;
+            for (int i = 0; i < topRated.Count(); i += topRatedMoviesPerSlide)
+            {
+                var topRatedMoviesInCurrentSlide = topRated.Skip(i).Take(topRatedMoviesPerSlide);
+                <div class="carousel-item @(i == 0 ? "active" : "")">
+                    <div class="row justify-content-center">
+                        @foreach (var item in topRatedMoviesInCurrentSlide)
+                        {
+                            <div class="col-md-2">
+                                @if (!string.IsNullOrWhiteSpace(item.poster_path))
+                                {
+                                    <img src="@("https://image.tmdb.org/t/p/w500" + item.poster_path)" class="d-block w-100" alt="@item.title">
+                                }
+                                else
+                                {
+                                    <img src="~/Images/Image-not-found.jpg" class="d-block w-100" alt="Image not found">
+                                }
+                                <div class="d-flex flex-column align-items-center">
+                                    <h5 class="mt-2 mb-1">@item.title</h5>
+                                    @item.release_date
+                                    @if (ViewData["AvgRatings"] is Dictionary<int, double?> avgRatings && avgRatings.ContainsKey(item.id))
+                                    {
+                                        var avgRating = avgRatings[item.id];
+
+                                        if (avgRating.HasValue)
+                                        {
+                                                                
+                                                                <div class="rating" data-rateyo-rating="@avgRating.Value"></div>
+
+                                            var convertedRating = ConvertToStars((decimal)avgRating.Value);
+
+                                                                <div class="converted-rating" data-converted-rating="@convertedRating"></div>
+                                        }
+                                        else
+                                        {
+                                                                <p>Average Rating: Not available</p>
+                                        }
+                                    }
+                                    @Html.ActionLink("Details", "IndexMoviesDetails", "MovieDetails", new { id = item.id })
+                                </div>
+                            </div>
+
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+    
+    <a class="carousel-control-prev carousel-control-prev-top-rated" href="#filmCarouselTopRated" role="button" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    </a>
+    <a class="carousel-control-next carousel-control-next-top-rated" href="#filmCarouselTopRated" role="button" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    </a>
+</div>
+<br />
+<br />
+
+<h3>Upcoming Movies</h3>
+<div id="filmCarouselUpcoming" class="carousel slide">
+    <div class="carousel-inner">
+        @{
+            int UpcomingMoviesPerSlide = 5;
+            for (int i = 0; i < upcoming.Count(); i += UpcomingMoviesPerSlide)
+            {
+                var upcomingMoviesInCurrentSlide = upcoming.Skip(i).Take(UpcomingMoviesPerSlide);
+                <div class="carousel-item @(i == 0 ? "active" : "")">
+                    <div class="row justify-content-center">
+                        @foreach (var item in upcomingMoviesInCurrentSlide)
+                        {
+                            <div class="col-md-2">
+                                @if (!string.IsNullOrWhiteSpace(item.poster_path))
+                                {
+                                    <img src="@("https://image.tmdb.org/t/p/w500" + item.poster_path)" class="d-block w-100" alt="@item.title">
+                                }
+                                else
+                                {
+                                    <img src="~/Images/Image-not-found.jpg" class="d-block w-100" alt="Image not found">
+                                }
+                                <div class="d-flex flex-column align-items-center">
+                                    <h5 class="mt-2 mb-1">@item.title</h5>
+                                    @item.release_date
+                                    <div class="rating" data-rateyo-rating="@item.vote_average"></div>
+                                    @if (ViewData["AvgRatings"] is Dictionary<int, double?> avgRatings && avgRatings.ContainsKey(item.id))
+                                    {
+                                        var avgRating = avgRatings[item.id];
+
+                                        if (avgRating.HasValue)
+                                        {
+                                                                
+                                                                <div class="rating" data-rateyo-rating="@avgRating.Value"></div>
+
+                                            var convertedRating = ConvertToStars((decimal)avgRating.Value);
+
+                                                                <div class="converted-rating" data-converted-rating="@convertedRating"></div>
+                                        }
+                                        else
+                                        {
+                                                                <p>Average Rating: Not available</p>
+                                        }
+                                    }
+                                    @Html.ActionLink("Details", "IndexMoviesDetails", "MovieDetails", new { id = item.id })
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+    
+    <a class="carousel-control-prev carousel-control-prev-upcoming" href="#filmCarouselUpcoming" role="button" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    </a>
+    <a class="carousel-control-next carousel-control-next-upcoming" href="#filmCarouselUpcoming" role="button" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    </a>
+</div>
+
+@section Scripts {
+    <script>
+        if (window.jQuery && jQuery.fn.rateYo) {
+            document.querySelectorAll(".converted-rating").forEach(element => {
+                const rating = Number(element.dataset.convertedRating.replace(",", "."));
+                if (Number.isFinite(rating)) {
+                    jQuery(element).rateYo({ rating: rating, halfStar: true, readOnly: true, starWidth: "20px" });
+                }
+            });
+        }
+    </script>
+}

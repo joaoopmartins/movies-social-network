@@ -1,0 +1,30 @@
+@model Tuple<Discussion, IEnumerable<Discussion>>
+
+<div class="discussion">
+    <strong>@Model.Item1.UserName</strong> - @Model.Item1.CreatedDate
+    <p>@Model.Item1.DiscussionText</p>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <button type="button" class="btn btn-link reply-button"
+                data-discussion-id="@Model.Item1.DiscussionId">Reply</button>
+        <div class="reply-form" data-discussion-id="@Model.Item1.DiscussionId" style="display: none;">
+            <form asp-controller="MovieDetails" asp-action="CreateDiscussion" asp-area="" method="post">
+                <input type="hidden" name="id" value="@Model.Item1.TmdbMovieId" />
+                <input type="hidden" name="parentDiscussionId" value="@Model.Item1.DiscussionId" />
+                <div class="form-group">
+                    <label>Reply:</label>
+                    <textarea class="form-control" name="discussionText" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Post Reply</button>
+            </form>
+        </div>
+    }
+
+    @foreach (var reply in Model.Item2.Where(r => r.DiscussionIdFk == Model.Item1.DiscussionId))
+    {
+        <div class="reply">
+            @await Html.PartialAsync("_DiscussionNode", Tuple.Create(reply, Model.Item2))
+        </div>
+    }
+</div>

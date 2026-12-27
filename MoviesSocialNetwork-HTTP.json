@@ -1,0 +1,582 @@
+{
+  "info": {
+    "name": "Movies Social Network — HTTP - 1",
+    "description": "Read-only HTTP checks and route authorization tests. Run without an authenticated session and disable automatic redirects. TMDb tests require a valid token and internet access.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Public pages",
+      "item": [
+        {
+          "name": "Movie catalogue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "protocol": "",
+              "host": [
+                "{{baseUrl}}/"
+              ],
+              "path": [],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"Expected content\", function () { pm.expect(pm.response.text()).to.include(\"Now Playing\"); });",
+                  "pm.test(\"Expected content\", function () { pm.expect(pm.response.text()).to.include(\"Popular Movies\"); });",
+                  "pm.test(\"Expected content\", function () { pm.expect(pm.response.text()).to.include(\"Top Rated Movies\"); });",
+                  "pm.test(\"Expected content\", function () { pm.expect(pm.response.text()).to.include(\"Upcoming Movies\"); });",
+                  "pm.test(\"No error message\", function () { pm.expect(pm.response.text()).not.to.include(\"Movies could not be loaded\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TMDb search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/Movie/SearchMovies?query={{searchTerm}}",
+              "protocol": "",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Movie",
+                "SearchMovies?query={{searchTerm}}"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"Expected content\", function () { pm.expect(pm.response.text()).to.include(\"Search Results\"); });",
+                  "pm.test(\"No error message\", function () { pm.expect(pm.response.text()).not.to.include(\"No movies found or the movie service is unavailable\"); });",
+                  "pm.test(\"Search term appears in results\", function () { pm.expect(pm.response.text().toLowerCase()).to.include(String(pm.variables.get(\"searchTerm\")).toLowerCase()); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Movie details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/MovieDetails/IndexMoviesDetails/{{movieId}}",
+              "protocol": "",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "MovieDetails",
+                "IndexMoviesDetails",
+                "{{movieId}}"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"Expected content\", function () { pm.expect(pm.response.text()).to.include(\"Movie Reviews\"); });",
+                  "pm.test(\"Expected content\", function () { pm.expect(pm.response.text()).to.include(\"Overview:\"); });",
+                  "pm.test(\"No error message\", function () { pm.expect(pm.response.text()).not.to.include(\"Movie details are unavailable\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Movie reviews",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/MovieDetails/IndexReviews/{{movieId}}",
+              "protocol": "",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "MovieDetails",
+                "IndexReviews",
+                "{{movieId}}"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"Expected content\", function () { pm.expect(pm.response.text()).to.include(\"All Reviews\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Movie discussions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/MovieDetails/IndexDiscussion/{{movieId}}",
+              "protocol": "",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "MovieDetails",
+                "IndexDiscussion",
+                "{{movieId}}"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"Expected content\", function () { pm.expect(pm.response.text()).to.include(\"Movie Discussions\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Feed",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/Feed/IndexFeed",
+              "protocol": "",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Feed",
+                "IndexFeed"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"Expected content\", function () { pm.expect(pm.response.text()).to.include(\"Movie Reviews\"); });",
+                  "pm.test(\"Expected content\", function () { pm.expect(pm.response.text()).to.include(\"Movie Discussions\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Public lists",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/Lists/Public",
+              "protocol": "",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Lists",
+                "Public"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"Expected content\", function () { pm.expect(pm.response.text()).to.include(\"Public Lists\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Discussion search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/Discussion/SearchMovies?query={{searchTerm}}",
+              "protocol": "",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Discussion",
+                "SearchMovies?query={{searchTerm}}"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"Expected content\", function () { pm.expect(pm.response.text()).to.include(\"Search Results\"); });",
+                  "pm.test(\"No error message\", function () { pm.expect(pm.response.text()).not.to.include(\"No movies found or the movie service is unavailable\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/Identity/Account/Login",
+              "protocol": "",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Identity",
+                "Account",
+                "Login"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"Expected content\", function () { pm.expect(pm.response.text()).to.include(\"Input.Email\"); });",
+                  "pm.test(\"Expected content\", function () { pm.expect(pm.response.text()).to.include(\"Input.Password\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registration page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/Identity/Account/Register",
+              "protocol": "",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Identity",
+                "Account",
+                "Register"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.expect(pm.response.code).to.equal(200); });",
+                  "pm.test(\"Expected content\", function () { pm.expect(pm.response.text()).to.include(\"Input.Email\"); });",
+                  "pm.test(\"Expected content\", function () { pm.expect(pm.response.text()).to.include(\"Input.Password\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Validation and authorization",
+      "item": [
+        {
+          "name": "Empty search redirects",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/Movie/SearchMovies?query=",
+              "protocol": "",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Movie",
+                "SearchMovies?query="
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"HTTP 302\", function () { pm.expect(pm.response.code).to.equal(302); });",
+                  "pm.test(\"Redirects to catalogue\", function () { pm.expect(pm.response.headers.get(\"Location\") || \"\").to.match(/^\\/(movie(\\/indexmovies)?)?\\/?$/i); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid movie ID returns 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/MovieDetails/IndexMoviesDetails/-1",
+              "protocol": "",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "MovieDetails",
+                "IndexMoviesDetails",
+                "-1"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.expect(pm.response.code).to.equal(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Private lists require login",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/Lists/Index",
+              "protocol": "",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Lists",
+                "Index"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"HTTP 302\", function () { pm.expect(pm.response.code).to.equal(302); });",
+                  "pm.test(\"Expected redirect\", function () { pm.expect((pm.response.headers.get(\"Location\") || \"\").toLowerCase()).to.include(\"/identity/account/login\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Creating a list requires login",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/Lists/Create",
+              "protocol": "",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "Lists",
+                "Create"
+              ],
+              "query": [],
+              "variable": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test(\"HTTP 302\", function () { pm.expect(pm.response.code).to.equal(302); });",
+                  "pm.test(\"Expected redirect\", function () { pm.expect((pm.response.headers.get(\"Location\") || \"\").toLowerCase()).to.include(\"/identity/account/login\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "default"
+    },
+    {
+      "key": "movieId",
+      "value": "27205",
+      "type": "default"
+    },
+    {
+      "key": "searchTerm",
+      "value": "Inception",
+      "type": "default"
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+@{
+    ViewData["Title"] = "Movie Details";
+    var movieDetails = ViewData["MovieDetails"] as Movie_Details;
+    var trailer = (ViewData["MoviesTrailer"] as Class_Trailers)?.results?.FirstOrDefault();
+    var lastDiscussion = ViewData["MovieDiscussion"] as Discussion;
+    var review = ViewData["MovieReviews"] as Comment;
+    var userLists = ViewData["UserLists"] as List<ESTG_Movies_Social_Network.Models.List>;
+}
+
+@if (movieDetails == null)
+{
+    <p>Movie details are unavailable.</p>
+}
+else
+{
+    @if (TempData["Error"] is string error)
+    {
+        <p class="text-warning">@error</p>
+    }
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3">
+                @if (!string.IsNullOrWhiteSpace(movieDetails.poster_path))
+                {
+                    <img src="@("https://image.tmdb.org/t/p/w500" + movieDetails.poster_path)" class="img-fluid" alt="@movieDetails.title">
+                }
+                else
+                {
+                    <img src="~/Images/Image-not-found.jpg" class="img-fluid" alt="Image not found">
+                }
+            </div>
+            <div class="col-md-8">
+                <h2>@movieDetails.title</h2>
+                <p>Date: @movieDetails.release_date</p>
+                <p>Average Rating: @(ViewData["AvgRating"] is double average ? average.ToString("F2") : "Not available")</p>
+                <p>Time: @(movieDetails.runtime.HasValue ? $"{movieDetails.runtime} minutes" : "Not available")</p>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    @if (userLists?.Any() == true)
+                    {
+                        <form asp-action="AddToList" asp-controller="MovieDetails" asp-area="" method="post">
+                            <input type="hidden" name="movieId" value="@movieDetails.id" />
+                            <label for="userListsDropdown">Select a List:</label>
+                            <select id="userListsDropdown" name="selectedListId" required>
+                                @foreach (var list in userLists)
+                                {
+                                    <option value="@list.ListId">@list.ListName (@(list.IsPublic ? "Public" : "Private"))</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-primary">Add to List</button>
+                        </form>
+                    }
+                    else
+                    {
+                        @Html.ActionLink("Create a list", "Create", "Lists", new { area = "" }, null)
+                    }
+                }
+
+                <p>Tagline: @movieDetails.tagline</p>
+                <br>
+                <p>Overview: @movieDetails.overview</p>
+            </div>
+        </div>
+    </div>
+
+    <br>
+    <div class="Social">
+        <div>
+            <h2>Movie Reviews</h2>
+            @if (review != null)
+            {
+                <div>
+                    <strong>Posted by:</strong> @review.UserName<br />
+                    <strong>Text:</strong> @review.CommentText<br />
+                    <strong>Rating:</strong>
+                    <div>
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            <span class="star existing-review @(i <= review.Rating ? "active" : "")">&#9733;</span>
+                        }
+                    </div>
+                    <strong>Created:</strong> @review.CreatedDate<br />
+                </div>
+            }
+            else
+            {
+                <p>No review available.</p>
+            }
+
+            @Html.ActionLink("All Reviews", "IndexReviews", "MovieDetails", new { id = movieDetails.id }, null)
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <h2>Create a Review</h2>
+                <form asp-action="CreateReview" asp-controller="MovieDetails" asp-area="" method="post" id="review-form">
+                    <div id="star-rating" class="star-rating">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            <button type="button" class="star" data-rating="@i" aria-label="@i stars" aria-pressed="false">&#9733;</button>
+                        }
+                    </div>
+                    <input type="hidden" name="movieId" value="@movieDetails.id" />
+                    <input type="hidden" id="rating-input" name="rating" />
+                    <div class="form-group">
+                        <label for="commentText">Review:</label>
+                        <textarea id="commentText" class="form-control" name="commentText" required></textarea>
+                    </div>
+                    <p id="rating-error" class="text-warning" hidden>Select a rating.</p>
+                    <button type="submit" class="btn btn-primary">Submit Review</button>
+                </form>
+            }
+            else
+            {
+                <p>Not Logged In</p>
+            }
+
+            <div class="Discussion">
+                <h2>Last Discussion Message</h2>
+                @if (lastDiscussion != null)
+                {
+                    <strong>Posted by:</strong> @lastDiscussion.UserName
+                    <strong>Comment:</strong> @lastDiscussion.DiscussionText<br />
+                    <strong>Created at:</strong> @lastDiscussion.CreatedDate<br />
+                }
+                else
+                {
+                    <p>No messages available yet!</p>
+                }
+
+                @Html.ActionLink("All Discussion", "IndexDiscussion", "MovieDetails", new { id = movieDetails.id }, null)
+            </div>
+        </div>
+    </div>
+
+    @if (trailer != null && !string.IsNullOrWhiteSpace(trailer.key))
+    {
+        <iframe width="560" height="315"
+                src="@("https://www.youtube.com/embed/" + Uri.EscapeDataString(trailer.key))"
+                title="Movie trailer" frameborder="0"
+                allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    }
+}
+
+@section Scripts {
+    <script>
+        const reviewForm = document.getElementById("review-form");
+        if (reviewForm) {
+            const stars = reviewForm.querySelectorAll("[data-rating]");
+            const ratingInput = document.getElementById("rating-input");
+            const ratingError = document.getElementById("rating-error");
+            const showRating = rating => {
+                stars.forEach(star => {
+                    star.classList.toggle("active", Number(star.dataset.rating) <= rating);
+                });
+            };
+            stars.forEach(star => {
+                star.addEventListener("click", () => {
+                    ratingInput.value = star.dataset.rating;
+                    stars.forEach(s => s.setAttribute("aria-pressed", String(s === star)));
+                    ratingError.hidden = true;
+                    showRating(Number(ratingInput.value));
+                });
+                star.addEventListener("mouseenter", () => showRating(Number(star.dataset.rating)));
+                star.addEventListener("mouseleave", () => showRating(Number(ratingInput.value)));
+            });
+            reviewForm.addEventListener("submit", event => {
+                if (!ratingInput.value) {
+                    event.preventDefault();
+                    ratingError.hidden = false;
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "SearchMovies";
+    var searchMovies = ViewData["SearchMovies"] as List<Class_Movie>;
+}
+
+<h2>Search Results</h2>
+
+@if (searchMovies == null || !searchMovies.Any())
+{
+    <p>No movies found or the movie service is unavailable.</p>
+}
+
+
+
+<br><br>
+
+<div class="row">
+    @foreach (var movie in searchMovies ?? new List<Class_Movie>())
+    {
+        <div class="col-md-2">
+            @if (movie.poster_path != null)
+            {
+                <img id="poster" src="https://image.tmdb.org/t/p/w500/@movie.poster_path" class="d-block w-100" alt="@movie.title">
+            }
+            else
+            {
+                <img id="poster" src="~/Images/Image-not-found.jpg" class="d-block w-100" alt="Image-Not-Found" />
+            }
+            <div class="d-flex flex-column align-movies-center">
+                <h5 class="mt-2 mb-1">@movie.title</h5>
+                @Html.ActionLink("Details", "IndexMoviesDetails", "MovieDetails", new { id = movie.id })
+            </div>
+            <br>
+        </div>
+        <br>
+    }
+</div>

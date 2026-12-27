@@ -1,0 +1,64 @@
+@model Tuple<Movie_Details, IEnumerable<Discussion>, IEnumerable<Discussion>>
+
+@{
+    ViewData["Title"] = "IndexDiscussion";
+}
+
+<h2>Movie Discussions</h2>
+
+<div class="col-md-2">
+    <h3>@Model.Item1.title</h3>
+    @if (!string.IsNullOrWhiteSpace(Model.Item1.poster_path))
+    {
+        <img src="@("https://image.tmdb.org/t/p/w500" + Model.Item1.poster_path)"
+             class="d-block w-100" alt="@Model.Item1.title">
+    }
+    else
+    {
+        <img src="~/Images/Image-not-found.jpg" class="d-block w-100" alt="Image not found">
+    }
+</div>
+
+@if (TempData["Error"] is string error)
+{
+    <p class="text-warning">@error</p>
+}
+
+@foreach (var discussion in Model.Item2)
+{
+    @await Html.PartialAsync("_DiscussionNode", Tuple.Create(discussion, Model.Item3))
+}
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <h3>Create a New Discussion</h3>
+    <form asp-controller="MovieDetails" asp-action="CreateDiscussion" asp-area="" method="post">
+        <input type="hidden" name="id" value="@Model.Item1.id" />
+        <div class="form-group">
+            <label for="discussionText">Discussion Text:</label>
+            <textarea id="discussionText" class="form-control" name="discussionText" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Post Discussion</button>
+    </form>
+}
+else
+{
+    <p>Not logged in</p>
+}
+
+@Html.ActionLink("Come Back", "IndexMoviesDetails", "MovieDetails", new { id = Model.Item1.id }, null)
+
+@section Scripts {
+    <script>
+        document.querySelectorAll(".reply-button").forEach(button => {
+            button.addEventListener("click", () => {
+                const form = document.querySelector(
+                    '.reply-form[data-discussion-id="' + button.dataset.discussionId + '"]'
+                );
+                if (form) {
+                    form.style.display = form.style.display === "none" ? "block" : "none";
+                }
+            });
+        });
+    </script>
+}

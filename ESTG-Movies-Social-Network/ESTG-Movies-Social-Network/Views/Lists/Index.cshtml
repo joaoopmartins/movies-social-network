@@ -1,0 +1,42 @@
+@model IEnumerable<ESTG_Movies_Social_Network.Models.List>
+
+@{
+    ViewData["Title"] = "Lists";
+}
+
+<h2>Your Lists</h2>
+
+@if (!Model.Any())
+{
+    <p>You have no lists yet.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-dark table-hover">
+            <thead>
+                <tr>
+                    <th>List Name</th>
+                    <th>Visibility</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var list in Model)
+                {
+                    <tr>
+                        <td>@list.ListName</td>
+                        <td>@(list.IsPublic ? "Public" : "Private")</td>
+                        <td>
+                            <a class="text-info me-2" asp-action="ListMovies" asp-route-id="@list.ListId">List</a>
+                            <a class="text-info me-2" asp-action="Edit" asp-route-id="@list.ListId">Edit</a>
+                            <a class="text-danger" asp-action="Delete" asp-route-id="@list.ListId">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<a class="text-info" asp-action="Create">Create a new List</a>

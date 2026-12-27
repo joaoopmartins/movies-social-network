@@ -1,0 +1,35 @@
+﻿@model List<Comment>
+
+@{
+    ViewData["Title"] = "All Reviews";
+}
+
+<h1>All Reviews</h1>
+
+<ul>
+    @foreach (var review in Model)
+    {
+        <li>
+            <strong>Posted by:</strong> @review.UserName<br />
+            <strong>Text:</strong> @review.CommentText <br />
+            <strong>Rating:</strong> @review.Rating <br />
+            <div>
+                @for (int i = 1; i <= 5; i++)
+                {
+                    if (i <= review.Rating)
+                    {
+                        <span class="star active existing-review">&#9733;</span>
+                    }
+                    else
+                    {
+                        <span class="star existing-review">&#9733;</span>
+                    }
+                }
+            </div>
+            <strong>Created:</strong> @review.CreatedDate <br />
+            <br />
+        </li>
+    }
+</ul>
+
+<a href="@Url.Action("IndexMoviesDetails", "MovieDetails", new { id = ViewData["MovieId"] })">Come back</a>

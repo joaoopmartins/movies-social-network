@@ -1,0 +1,69 @@
+@model ESTG_Movies_Social_Network.Models.List
+
+@{
+    ViewData["Title"] = "List Movies";
+
+    var movies = ViewData["Movies"] as Dictionary<int, Movie_Details>
+        ?? new Dictionary<int, Movie_Details>();
+
+    var canManage = ViewData["CanManage"] is true;
+}
+
+<h1>@Model.ListName</h1>
+
+<p>Visibility: @(Model.IsPublic ? "Public" : "Private")</p>
+
+@if (!Model.MoviesLists.Any())
+{
+    <p>This list has no movies.</p>
+}
+else
+{
+    <ul>
+        @foreach (var movie in Model.MoviesLists)
+        {
+            if (movie.TmdbMovieId is int movieId)
+            {
+                var title = movies.TryGetValue(movieId, out var details)
+                    && !string.IsNullOrWhiteSpace(details.title)
+                    ? details.title
+                    : $"Film #{movieId}";
+
+                <li class="mb-2">
+                    @Html.ActionLink(
+                        title,
+                        "IndexMoviesDetails",
+                        "MovieDetails",
+                        new { id = movieId },
+                        new { @class = "text-info" })
+
+                    @if (canManage)
+                    {
+                        <form asp-action="RemoveMovie"
+                              asp-route-id="@Model.ListId"
+                              method="post"
+                              class="d-inline">
+                            <input type="hidden"
+                                   name="movieListId"
+                                   value="@movie.MovieListId" />
+
+                            <button type="submit"
+                                    class="btn btn-sm btn-danger">
+                                Remove
+                            </button>
+                        </form>
+                    }
+                </li>
+            }
+        }
+    </ul>
+}
+
+@if (canManage)
+{
+    <a class="text-info" asp-action="Index">Back to Your Lists</a>
+}
+else
+{
+    <a class="text-info" asp-action="Public">Back to Public Lists</a>
+}
